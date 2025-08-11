@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학년별 맞춤 행동 발달 사항 생성기</title>
+    <style>
+        /* Google Fonts에서 'Noto Sans KR' 폰트 가져오기 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+            line-height: 1.7;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background-color: #f1f3f5;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        label {
+            font-weight: 700;
+            color: #495057;
+        }
+        select, input[type="number"] {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            font-size: 16px;
+            width: 120px;
+            text-align: center;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 123, 255, 0.3);
+        }
+        #results {
+            margin-top: 20px;
+        }
+        .student-card {
+            background: #ffffff;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 6px solid #fd7e14; /* 강조색 변경 */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .student-card:hover {
+            transform: scale(1.02);
+        }
+        .student-card strong {
+            color: #0056b3;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .placeholder {
+            text-align: center;
+            color: #6c757d;
+            padding: 40px;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📝 학년별 맞춤 행동 발달 사항 생성기</h1>
+        
+        <div class="controls">
+            <div>
+                <label for="grade">학년: </label>
+                <select id="grade">
+                    <option value="1">1학년</option>
+                    <option value="2">2학년</option>
+                    <option value="3">3학년</option>
+                    <option value="4">4학년</option>
+                    <option value="5">5학년</option>
+                    <option value="6">6학년</option>
+                </select>
+            </div>
+            <div>
+                <label for="studentCount">학생 수: </label>
+                <input type="number" id="studentCount" value="10" min="10" max="30">
+            </div>
+            <button onclick="generateStatements()">생성하기</button>
+        </div>
+
+        <div id="results">
+            <div class="placeholder">
+                <p>학년과 학생 수를 선택하고 '생성하기' 버튼을 누르세요.<br>학년별 발달 특성에 맞는 종합적인 행동 발달 사항이 생성됩니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 행동 발달 특성 문구 데이터베이스 (문구 대폭 확장)
+        const attributes = {
+            learning: [
+                "수업에 대한 집중력이 뛰어나고 발표에 적극적으로 참여합니다.", "새로운 지식에 대한 호기심이 많고 탐구하는 자세가 돋보입니다.",
+                "스스로 학습 계획을 세우고 꾸준히 실천하는 자기주도적 학습 능력이 우수합니다.", "과제에 대한 책임감이 강하고 항상 성실하게 수행합니다.",
+                "어려운 문제에 부딪혔을 때 포기하지 않고 다양한 해결 방법을 모색하는 끈기가 있습니다.", "질문의 핵심을 잘 파악하며, 학습 내용을 빠르게 이해하는 능력을 갖추었습니다.",
+                "수업 태도가 바르고 교사의 설명에 귀를 기울이는 모습이 인상적입니다.", "자신이 맡은 학습 활동에 최선을 다하며 긍정적인 태도를 보입니다.",
+                "글의 내용을 정확하게 파악하고 자신의 생각을 논리적으로 표현하는 능력이 좋습니다.", "복잡한 개념도 그림이나 도표로 정리하며 자신만의 방법으로 이해하려 노력합니다.",
+                "자신의 학습 과정에 대해 스스로 점검하고 부족한 부분을 보완하려는 의지가 강합니다.", "배운 내용을 실생활에 적용해보려는 시도를 자주 하며 창의적인 문제 해결력을 보여줍니다."
+            ],
+            social: [
+                "친구들과의 관계가 원만하고 주변 친구들을 잘 챙기며 배려심이 깊습니다.", "모둠 활동에서 협력적인 태도로 다른 친구의 의견을 잘 들어주며 팀워크를 발휘합니다.",
+                "타인의 감정을 잘 공감하고 위로할 줄 아는 따뜻한 마음을 지녔습니다.", "자신의 생각과 감정을 논리적이고 명확하게 표현하는 의사소통 능력이 좋습니다.",
+                "갈등 상황에서 자신의 감정을 잘 조절하고 대화로 문제를 해결하려 노력합니다.", "긍정적인 자아 개념을 바탕으로 자신감이 넘치고 매사에 적극적입니다.",
+                "친구들에게 인기가 많고, 리더십을 발휘하여 학급을 긍정적으로 이끕니다.", "상대방의 말을 경청하는 자세가 뛰어나 원활한 의사소통이 가능합니다.",
+                "도움이 필요한 친구에게 먼저 다가가 손을 내밀 줄 아는 이타적인 마음을 가졌습니다.", "자신과 다른 의견도 존중할 줄 알며 열린 마음으로 토의에 참여합니다.",
+                "새로운 친구들과도 스스럼없이 어울리며 뛰어난 친화력을 보여줍니다.", "자신의 잘못을 인정하고 사과할 줄 아는 용기를 지녔습니다."
+            ],
+            attitude: [
+                "학급 규칙과 공공질서를 잘 지키며 타의 모범이 됩니다.", "자신이 맡은 역할에 책임감을 느끼고 성실하게 처리하여 신뢰를 줍니다.",
+                "주변을 항상 깨끗하게 정리 정돈하는 바른 생활 습관을 지니고 있습니다.", "독창적인 아이디어를 제시하고 자신만의 방식으로 표현하는 창의성이 뛰어납니다.",
+                "규칙적인 생활과 위생 관념이 철저하여 건강한 생활 습관을 유지하고 있습니다.", "스스로 할 일을 찾아 하는 독립심이 강하고 맡은 바를 끝까지 해내는 모습이 대견합니다.",
+                "밝고 긍정적인 태도로 생활하며 주변에 좋은 에너지를 줍니다.", "학교의 여러 활동에 즐겁게 참여하며 강한 공동체 의식을 보여줍니다.",
+                "실패를 두려워하지 않고 새로운 것에 도전하려는 용기가 있습니다.", "자신의 물건을 소중히 여기고 아껴 쓰는 절약 정신이 돋보입니다.",
+                "항상 예의 바른 말과 행동으로 선생님과 친구들을 대합니다.", "꾸준한 노력으로 자신의 부족한 점을 개선해 나가는 성실한 태도를 갖추었습니다."
+            ]
+        };
+
+        // 배열에서 중복되지 않게 여러 항목을 뽑는 함수
+        function getUniqueRandomItems(arr, num) {
+            const shuffled = [...arr].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, num);
+        }
+
+        // 학년별로 다른 문구를 생성하는 함수
+        function generateGradeSpecificStatement(grade) {
+            if (grade <= 2) {
+                // 1-2학년: 사회성 + 태도
+                const socialStatement = getUniqueRandomItems(attributes.social, 1)[0];
+                const attitudeStatement = getUniqueRandomItems(attributes.attitude, 1)[0];
+                return `${socialStatement} 또한, ${attitudeStatement.charAt(0).toLowerCase() + attitudeStatement.slice(1)}`;
+            } else {
+                // 3-6학년: 학습, 사회성, 태도를 조합하되 사회성/태도 비중 높임
+                const categoryPool = ['learning', 'social', 'social', 'attitude', 'attitude'];
+                const selectedCategories = getUniqueRandomItems(categoryPool, 3);
+
+                let statements = [];
+                selectedCategories.forEach(category => {
+                    statements.push(getUniqueRandomItems(attributes[category], 1)[0]);
+                });
+
+                // 문장들을 자연스럽게 연결
+                return `${statements[0]} ${['더불어', '또한'][Math.floor(Math.random() * 2)]}, ${statements[1].charAt(0).toLowerCase() + statements[1].slice(1)} 그리고 ${statements[2].charAt(0).toLowerCase() + statements[2].slice(1)}`;
+            }
+        }
+        
+        // 메인 생성 함수
+        function generateStatements() {
+            const grade = parseInt(document.getElementById('grade').value, 10);
+            const studentCountInput = document.getElementById('studentCount');
+            const studentCount = parseInt(studentCountInput.value, 10);
+            const resultsDiv = document.getElementById('results');
+
+            if (isNaN(studentCount) || studentCount < 10 || studentCount > 30) {
+                alert("학생 수는 10명에서 30명 사이로 입력해주세요.");
+                studentCountInput.focus();
+                return;
+            }
+
+            resultsDiv.innerHTML = '';
+
+            for (let i = 1; i <= studentCount; i++) {
+                let finalStatement = generateGradeSpecificStatement(grade);
+                
+                // 문장 길이 조절
+                //while (finalStatement.length > 220 || finalStatement.length < 150) {
+                //    finalStatement = generateGradeSpecificStatement(grade);
+                //}
+
+                const studentCard = document.createElement('div');
+                studentCard.className = 'student-card';
+                studentCard.innerHTML = `<strong>학생 ${i}</strong> <p>${finalStatement}</p>`;
+                resultsDiv.appendChild(studentCard);
+            }
+        }
+    </script>
+
+</body>
+</html>
